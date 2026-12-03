@@ -1,0 +1,43 @@
+{
+  "name": "hyperframes-video-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.19.0" },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/src/server.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test.mjs",
+    "test:video": "tsx tests/VideoRenderTest.ts",
+    "test:exports": "tsx tests/ExportFormatsTest.ts",
+    "test:framework": "npm run build && node dist/tests/FrameworkVideoTest.js",
+    "test:production": "tsx tests/ProductionPipelineTest.ts",
+    "test:effects": "tsx tests/EffectsVideoTest.ts",
+    "test:assets": "tsx tests/AssetTimingVideoTest.ts",
+    "demo:office": "tsx tests/OfficeComedyVideo.ts",
+    "demo:bandwidth": "tsx tests/BandwidthOfficeVideo.ts",
+    "demo:verified": "tsx tests/VerifiedExamples.ts",
+    "hyperframes": "hyperframes",
+    "setup:browser": "hyperframes browser ensure"
+  },
+  "dependencies": {
+    "@fastify/multipart": "^9.3.0",
+    "@langchain/langgraph": "^1.0.0",
+    "dotenv": "^17.2.0",
+    "fastify": "^5.6.0",
+    "freetier-deepagent-framework": "https://codeload.github.com/RY0502/freetier-deepagent-framework/tar.gz/ca8b0dd1b60488ecf9d1a7540c05dba04ae8f680",
+    "gsap": "3.14.2",
+    "hyperframes": "0.10.2",
+    "zod": "^4.1.0"
+  },
+  "overrides": {
+    "@freetier/orchestrator": "git+https://github.com/RY0502/freetier-orchestrator.git#c57d603741a9369c87d9672d2d94a9a9e679ebd7"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}

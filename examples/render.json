@@ -1,0 +1,48 @@
+{
+  "composition": {
+    "title": "Hello HyperFrames",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "duration": 5,
+    "background": "#0f172a",
+    "clips": [
+      {
+        "id": "accent",
+        "type": "shape",
+        "shape": "ellipse",
+        "color": "#76b900",
+        "start": 0,
+        "duration": 5,
+        "x": 510,
+        "y": 140,
+        "width": 260,
+        "height": 260,
+        "motion": "zoom-in",
+        "fadeIn": 0.4,
+        "fadeOut": 0.5
+      },
+      {
+        "id": "title",
+        "type": "text",
+        "text": "Built with HyperFrames",
+        "fontSize": 64,
+        "start": 0.5,
+        "duration": 4.5,
+        "x": 80,
+        "y": 440,
+        "width": 1120,
+        "height": 120,
+        "track": 1,
+        "motion": "slide-up",
+        "fadeIn": 0.4,
+        "fadeOut": 0.5
+      }
+    ],
+    "audio": []
+  },
+  "output": {
+    "format": "mp4",
+    "quality": "standard"
+  }
+}
