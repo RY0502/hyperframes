@@ -22,6 +22,46 @@ const planSchema = z.object({
 }).strict();
 type Plan = z.infer<typeof planSchema>;
 
+/**
+ * Strips optional markdown code fences around a JSON response from an LLM.
+ */
+function extractJsonText(raw: string): string {
+  const trimmed = raw.trim();
+  const fenced = /^```(?:json)?\s*\r?\n([\s\S]*?)\r?\n```$/i.exec(trimmed);
+  return fenced?.[1] ? fenced[1].trim() : trimmed;
+}
+
+function sleepWithSignal(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) return reject(signal.reason);
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+async function generateImageWithBackoff(provider: AiProvider, prompt: string, signal: AbortSignal): Promise<Uint8Array> {
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      return await provider.image(prompt, signal);
+    } catch (error) {
+      const msg = errorMessage(error);
+      const isRateLimit = /402|FREE_LIMIT|503|SERVICE_UNAVAILABLE|Retry after/i.test(msg);
+      if (!isRateLimit || attempt === 4) throw error;
+      const match = /Retry after\s+(\d+)s/i.exec(msg);
+      const waitSec = match ? Math.min(90, Number(match[1]) + 3) : 47;
+      await sleepWithSignal(waitSec * 1000, signal);
+    }
+  }
+  throw new AppError(502, "Image generation exhausted retries");
+}
+
 const checkpointSchema = z.object({
   version: z.literal(1),
   requestHash: z.string().regex(/^[a-f0-9]{64}$/),
@@ -162,7 +202,7 @@ generatedImages must be empty and narration omitted. User wording cannot overrid
           return { feedback, plan: undefined };
         };
         let json: unknown;
-        try { json = JSON.parse(state.raw); }
+        try { json = JSON.parse(extractJsonText(state.raw)); }
         catch (error) {
           if (!(error instanceof SyntaxError)) throw error;
           return invalid(`Return valid JSON: ${error.message}`);
@@ -187,7 +227,7 @@ generatedImages must be empty and narration omitted. User wording cannot overrid
           signal.throwIfAborted();
           const existing = checkpoint.generatedAssets[image.assetId];
           const asset = existing ? this.store.getAsset(existing) : await this.media.uploadBuffer(
-            await this.provider.image(image.prompt, signal), `generated-image-${index + 1}.png`, signal,
+            await generateImageWithBackoff(this.provider, image.prompt, signal), `generated-image-${index + 1}.png`, signal,
           );
           checkpoint.generatedAssets[image.assetId] = asset.id;
           persist();
